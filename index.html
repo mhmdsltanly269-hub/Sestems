@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة المدرسة - واجهة احترافية</title>
+<style>
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin:0; background:#eef2f7; color:#333; }
+header { background:linear-gradient(90deg,#4a90e2,#357ABD); color:#fff; padding:20px; text-align:center; font-size:1.8em; font-weight:bold; }
+nav { display:flex; justify-content:space-around; background:#357ABD; padding:12px; color:white; flex-wrap:wrap; }
+nav button { background:none; border:none; color:white; font-size:1em; cursor:pointer; padding:8px 12px; border-radius:5px; }
+nav button:hover { background:rgba(255,255,255,0.2); }
+.container { padding:20px; }
+.card { background:#fff; border-radius:15px; box-shadow:0 5px 15px rgba(0,0,0,0.1); padding:20px; margin-bottom:20px; transition:0.3s; }
+.card:hover { box-shadow:0 8px 20px rgba(0,0,0,0.2); }
+h2 { color:#4a90e2; margin-bottom:15px; }
+input, select, textarea { width:100%; padding:10px; margin:5px 0 15px 0; border:1px solid #ccc; border-radius:7px; font-size:1em; }
+button.submit { background:#4a90e2; color:white; border:none; padding:10px 25px; border-radius:7px; cursor:pointer; font-size:1em; transition:0.3s; }
+button.submit:hover { background:#357ABD; }
+table { width:100%; border-collapse: collapse; margin-top:15px; }
+table, th, td { border:1px solid #ccc; }
+th, td { padding:10px; text-align:center; }
+.flex { display:flex; gap:20px; flex-wrap:wrap; }
+.flex > .card { flex:1; min-width:250px; }
+ul { list-style:none; padding:0; }
+ul li { background:#f0f4f8; margin:5px 0; padding:8px 12px; border-radius:7px; }
+</style>
+</head>
+<body>
+
+<header>نظام إدارة المدرسة - واجهة احترافية</header>
+<nav>
+    <button onclick="showSection('dashboard')">لوحة التحكم</button>
+    <button onclick="showSection('content')">إدارة المحتوى</button>
+    <button onclick="showSection('students')">الطلاب والحضور</button>
+    <button onclick="showSection('teachers')">إدارة المدرسين</button>
+</nav>
+
+<div class="container">
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="section">
+        <div class="card">
+            <h2>لوحة التحكم الرئيسية</h2>
+            <p>مرحباً بك في نظام المدرسة الاحترافي. يمكنك إدارة المحتوى، متابعة الطلاب، وإضافة مدرسين بسهولة.</p>
+        </div>
+    </div>
+
+    <!-- Content Management -->
+    <div id="content" class="section" style="display:none;">
+        <div class="card">
+            <h2>إضافة محتوى جديد</h2>
+            <label>عنوان المحتوى:</label>
+            <input type="text" id="contentTitle" placeholder="اكتب عنوان المحتوى">
+            <label>نوع المحتوى:</label>
+            <select id="contentType">
+                <option value="video">فيديو</option>
+                <option value="link">رابط</option>
+                <option value="notes">مذكرات</option>
+            </select>
+            <label>رابط / وصف:</label>
+            <textarea id="contentDesc" placeholder="ضع رابط الفيديو أو وصف المحتوى"></textarea>
+            <button class="submit" onclick="addContent()">إضافة المحتوى</button>
+        </div>
+        <div class="card">
+            <h2>المحتويات المضافة</h2>
+            <table id="contentTable">
+                <tr><th>العنوان</th><th>النوع</th><th>الوصف / الرابط</th></tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- Students & Attendance -->
+    <div id="students" class="section" style="display:none;">
+        <div class="card">
+            <h2>إدارة الطلاب والحضور</h2>
+            <label>اسم الطالب:</label>
+            <input type="text" id="studentName" placeholder="أدخل اسم الطالب">
+            <button class="submit" onclick="addStudent()">إضافة الطالب</button>
+        </div>
+        <div class="card">
+            <h2>قائمة الطلاب</h2>
+            <table id="studentTable">
+                <tr><th>الاسم</th><th>حضور</th><th>درجات</th></tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- Teachers Management -->
+    <div id="teachers" class="section" style="display:none;">
+        <div class="card">
+            <h2>إضافة مدرس جديد</h2>
+            <label>اسم المدرس:</label>
+            <input type="text" id="teacherName" placeholder="أدخل اسم المدرس">
+            <button class="submit" onclick="addTeacher()">إضافة مدرس</button>
+        </div>
+        <div class="card">
+            <h2>قائمة المدرسين</h2>
+            <ul id="teacherList"></ul>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let contents = [];
+    let students = [];
+    let teachers = [];
+
+    function showSection(id){
+        document.querySelectorAll('.section').forEach(s => s.style.display='none');
+        document.getElementById(id).style.display='block';
+    }
+
+    // محتوى
+    function addContent(){
+        let title = document.getElementById('contentTitle').value;
+        let type = document.getElementById('contentType').value;
+        let desc = document.getElementById('contentDesc').value;
+        if(title && desc){
+            contents.push({title,type,desc});
+            renderContents();
+            document.getElementById('contentTitle').value='';
+            document.getElementById('contentDesc').value='';
+        }
+    }
+    function renderContents(){
+        let table = document.getElementById('contentTable');
+        table.innerHTML='<tr><th>العنوان</th><th>النوع</th><th>الوصف / الرابط</th></tr>';
+        contents.forEach(c=>{
+            let row = table.insertRow();
+            row.insertCell(0).innerText = c.title;
+            row.insertCell(1).innerText = c.type;
+            row.insertCell(2).innerText = c.desc;
+        });
+    }
+
+    // طلاب
+    function addStudent(){
+        let name = document.getElementById('studentName').value;
+        if(name){
+            let student = {name,attendance:0,grades:0};
+            students.push(student);
+            renderStudents();
+            document.getElementById('studentName').value='';
+        }
+    }
+    function renderStudents(){
+        let table = document.getElementById('studentTable');
+        table.innerHTML='<tr><th>الاسم</th><th>حضور</th><th>درجات</th></tr>';
+        students.forEach((s,index)=>{
+            let row = table.insertRow();
+            row.insertCell(0).innerText = s.name;
+            row.insertCell(1).innerHTML = `<button onclick="markAttendance(${index})">✔ حضور</button> ${s.attendance}`;
+            row.insertCell(2).innerHTML = `<input type="number" min="0" max="100" value="${s.grades}" onchange="updateGrade(${index},this.value)">`;
+        });
+    }
+    function markAttendance(index){
+        students[index].attendance +=1;
+        renderStudents();
+        alert(`تم تسجيل الحضور للطالب ${students[index].name}`);
+    }
+    function updateGrade(index,value){
+        students[index].grades = parseInt(value);
+        renderStudents();
+    }
+
+    // مدرسين
+    function addTeacher(){
+        let name = document.getElementById('teacherName').value;
+        if(name){
+            teachers.push(name);
+            renderTeachers();
+            document.getElementById('teacherName').value='';
+        }
+    }
+    function renderTeachers(){
+        let list = document.getElementById('teacherList');
+        list.innerHTML='';
+        teachers.forEach(t=>{
+            let li = document.createElement('li');
+            li.innerText = t;
+            list.appendChild(li);
+        });
+    }
+</script>
+
+</body>
+</html>
